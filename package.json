@@ -20,5 +20,55 @@
     "npm-dirs": "napi create-npm-dirs --package-json-path packages/easelkit/package.json --npm-dir npm",
     "test:types": "tsc -p test/types/tsconfig.json && tsc -p test/types/tsconfig.web.json",
     "build:web": "npm run build -w easelkit-web"
-  }
+  },
+  "version": "1.0.0",
+  "description": "2D canvas for Node.js, backed by a Rust rasterizer, with an API compatible with node-canvas and the Web Canvas API.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "test"
+  },
+  "dependencies": {
+    "argparse": "^3.0.4",
+    "base64-js": "^1.5.1",
+    "before-after-hook": "^4.0.0",
+    "buffer": "^6.0.3",
+    "chardet": "^2.2.0",
+    "cli-width": "^4.1.0",
+    "clipanion": "^4.0.0-rc.4",
+    "colorette": "^2.0.20",
+    "content-type": "^3.1.1",
+    "debug": "^4.4.3",
+    "easelkit": "^0.1.0",
+    "easelkit-web": "^0.1.0",
+    "es-toolkit": "^1.54.0",
+    "esbuild": "^0.28.2",
+    "fast-string-truncated-width": "^3.0.3",
+    "fast-string-width": "^3.0.2",
+    "fast-wrap-ansi": "^0.2.4",
+    "iconv-lite": "^0.7.3",
+    "ieee754": "^1.2.1",
+    "js-yaml": "^5.6.0",
+    "json-with-bigint": "^3.5.14",
+    "ms": "^2.1.3",
+    "mute-stream": "^3.0.0",
+    "obug": "^3.0.0",
+    "safer-buffer": "^2.1.2",
+    "semver": "^7.8.6",
+    "signal-exit": "^4.1.0",
+    "tslib": "^2.9.1",
+    "typanion": "^3.14.0",
+    "undici-types": "^7.24.6",
+    "universal-user-agent": "^7.0.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/disgmetidev/easelkit.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/disgmetidev/easelkit/issues"
+  },
+  "homepage": "https://github.com/disgmetidev/easelkit#readme"
 }

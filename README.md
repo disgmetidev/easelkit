@@ -29,7 +29,7 @@ ctx.fillText('Hello', 20, 50);
 fs.writeFileSync('out.png', canvas.toBuffer('image/png'));
 ```
 
-Status: phases 0 to 7 of the plan are done (see [Limitations](#limitations)).  The package is not published.
+Status: version 0.1.0 is published on npm. See [Limitations](#limitations) for what is missing and which platforms have a binary.
 
 ## Install
 
@@ -37,7 +37,7 @@ Status: phases 0 to 7 of the plan are done (see [Limitations](#limitations)).  T
 npm install easelkit
 ```
 
-The package ships prebuilt native binaries as optional dependencies (`@disgmetidev/easelkit-<platform>`). There is no `node-gyp` step, no install script and no system library requirement. Requires Node.js 18 or later.
+The package ships prebuilt native binaries as optional dependencies (`@disgmetidev/easelkit-<platform>`). There is no `node-gyp` step, no install script and no system library requirement. Requires Node.js 18 or later. Binaries exist for Linux (x64 and arm64, glibc and musl) and Windows (x64 and arm64); there is none for macOS, where `require('easelkit')` throws `ERR_NATIVE_BINARY_NOT_FOUND`.
 
 ## API reference
 
