@@ -32,7 +32,7 @@ impl Snapshot {
 
     pub fn to_rgba(&self) -> Vec<u8> {
         let mut out = Vec::with_capacity(self.data.len());
-        for px in self.data.chunks_exact(4) {
+        for px in self.data.as_chunks::<4>().0 {
             let a = px[3] as u32;
             if a == 0 || a == 255 {
                 out.extend_from_slice(if a == 0 { &[0, 0, 0, 0] } else { px });
@@ -71,7 +71,7 @@ impl Snapshot {
             (Ok(w), Ok(h)) => (w, h),
             _ => return Err(Error::Encode("JPEG supports at most 65535 pixels per side".into())),
         };
-        let rgb: Vec<u8> = self.data.chunks_exact(4).flat_map(|p| [p[0], p[1], p[2]]).collect();
+        let rgb: Vec<u8> = self.data.as_chunks::<4>().0.iter().flat_map(|p| [p[0], p[1], p[2]]).collect();
         let mut out = Vec::new();
         let encoder = jpeg_encoder::Encoder::new(&mut out, quality.clamp(1, 100));
         encoder.encode(&rgb, w, h, jpeg_encoder::ColorType::Rgb).map_err(|e| Error::Encode(e.to_string()))?;

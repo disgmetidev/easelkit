@@ -535,5 +535,5 @@ fn svg_text_uses_registered_fonts() {
     let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="80" height="30"><text x="2" y="22" font-family="DejaVu Sans" font-size="20">Hi</text></svg>"#;
     let img = Bitmap::decode(svg.as_bytes()).unwrap();
     assert_eq!((img.width(), img.height()), (80, 30));
-    assert!(img.pixmap().data().chunks_exact(4).any(|p| p[3] > 200));
+    assert!(img.pixmap().data().as_chunks::<4>().0.iter().any(|p| p[3] > 200));
 }

@@ -228,7 +228,7 @@ pub(crate) fn base64(data: &[u8]) -> String {
 /// Unpremultiplied RGBA bytes of a bitmap.
 pub(crate) fn straight_rgba(bitmap: &Bitmap) -> Vec<u8> {
     let mut data = bitmap.pixmap().data().to_vec();
-    for px in data.chunks_exact_mut(4) {
+    for px in data.as_chunks_mut::<4>().0 {
         let a = px[3] as u32;
         if a != 0 && a != 255 {
             for c in &mut px[..3] {

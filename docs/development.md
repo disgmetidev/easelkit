@@ -132,7 +132,7 @@ Rewrite them only after confirming a rendering change is intended, then look at 
 - `types`: `npm run test:types`.
 - `web`: builds the wasm package and runs the byte-for-byte comparison with the native binary.
 
-Not covered: macOS x64 is built but not run, and the browser build is not run in a browser in CI. For a manual browser check run `npm run build:web`, `node test/browser/serve.cjs` and open `http://localhost:8765/test/browser/index.html`; the page prints a hash that must match the native one for the same scene. The workflows never publish.
+Not covered: macOS x64 is built but not run (macOS jobs are separate because the hosted macOS runners can be unavailable, which would otherwise block every test job), and the browser build is not run in a browser in CI. For a manual browser check run `npm run build:web`, `node test/browser/serve.cjs` and open `http://localhost:8765/test/browser/index.html`; the page prints a hash that must match the native one for the same scene. The workflows never publish.
 
 ## Publishing (not done by this repository's scripts)
 

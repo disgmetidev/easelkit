@@ -481,8 +481,8 @@ impl Builder {
     fn write_image(&mut self, bitmap: &Bitmap, smooth: bool) -> Ref {
         let rgba = straight_rgba(bitmap);
         let (w, h) = (bitmap.width() as i32, bitmap.height() as i32);
-        let colors: Vec<u8> = rgba.chunks_exact(4).flat_map(|p| [p[0], p[1], p[2]]).collect();
-        let alphas: Vec<u8> = rgba.chunks_exact(4).map(|p| p[3]).collect();
+        let colors: Vec<u8> = rgba.as_chunks::<4>().0.iter().flat_map(|p| [p[0], p[1], p[2]]).collect();
+        let alphas: Vec<u8> = rgba.as_chunks::<4>().0.iter().map(|p| p[3]).collect();
         let mask = alphas.iter().any(|a| *a != 255).then(|| {
             let id = self.alloc();
             let data = deflate(&alphas);

@@ -175,7 +175,7 @@ pub fn apply(layer: &mut Pixmap, ops: &[FilterOp]) {
 
 fn color_op(layer: &mut Pixmap, op: &FilterOp) {
     let f = |v: f32| v.clamp(0.0, 1.0);
-    for px in layer.data_mut().chunks_exact_mut(4) {
+    for px in layer.data_mut().as_chunks_mut::<4>().0 {
         let a = px[3] as f32 / 255.0;
         if a == 0.0 && !matches!(op, FilterOp::Brightness(_) | FilterOp::Contrast(_) | FilterOp::Invert(_)) {
             continue;
@@ -296,9 +296,9 @@ pub fn shadow_of(
     shadow.draw_pixmap(0, 0, layer.as_ref(), &paint, Transform::from_translate(tx, ty), None);
 
     let (w, h) = (shadow.width() as usize, shadow.height() as usize);
-    let mut alpha: Vec<u8> = shadow.data().chunks_exact(4).map(|p| p[3]).collect();
+    let mut alpha: Vec<u8> = shadow.data().as_chunks::<4>().0.iter().map(|p| p[3]).collect();
     blur(&mut alpha, w, h, 1, sigma);
-    for (px, a) in shadow.data_mut().chunks_exact_mut(4).zip(alpha) {
+    for (px, a) in shadow.data_mut().as_chunks_mut::<4>().0.iter_mut().zip(alpha) {
         let a = (a as u32 * color.a as u32 + 127) / 255;
         px[0] = ((color.r as u32 * a + 127) / 255) as u8;
         px[1] = ((color.g as u32 * a + 127) / 255) as u8;
