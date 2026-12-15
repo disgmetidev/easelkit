@@ -29,7 +29,7 @@ ctx.fillText('Hello', 20, 50);
 fs.writeFileSync('out.png', canvas.toBuffer('image/png'));
 ```
 
-Status: version 0.1.0 is published on npm. See [Limitations](#limitations) for what is missing and which platforms have a binary.
+Status: version 0.1.2 is published on npm. See [Limitations](#limitations) for what is missing and which platforms have a binary.
 
 ## Install
 
@@ -101,7 +101,7 @@ Filters: `filter` takes a CSS filter list made of `blur(<px>)`, `brightness()`, 
 
 Gradients: `createLinearGradient`, `createRadialGradient`, `createConicGradient`. A gradient is a live object: color stops added after it was assigned still apply.
 
-Text: `fillText(text, x, y, maxWidth?)`, `strokeText`, `measureText(text)` returning a `TextMetrics` with the twelve standard fields. Properties `font` (CSS shorthand), `textAlign`, `textBaseline`, `direction`, `letterSpacing` and `wordSpacing` (pixel values only, such as `'2px'`). Text is drawn as glyph outlines through the normal path pipeline, so gradients, transforms, clipping, `globalAlpha` and composite operators apply. See Fonts.
+Text: `fillText(text, x, y, maxWidth?)`, `strokeText`, `measureText(text)` returning a `TextMetrics` with the twelve standard fields. Properties `font` (CSS shorthand), `textAlign`, `textBaseline`, `direction`, `letterSpacing` and `wordSpacing` (pixel values only, such as `'2px'`). Text is drawn as glyph outlines through the normal path pipeline, so gradients, transforms, clipping, `globalAlpha` and composite operators apply. Solid-color fills at a uniform scale use a glyph cache instead, with glyph positions rounded to a quarter pixel. See Fonts.
 
 Images: `drawImage(image, dx, dy)`, `drawImage(image, dx, dy, dw, dh)` and `drawImage(image, sx, sy, sw, sh, dx, dy, dw, dh)`. The source is an `Image` or a `Canvas` (a canvas may be drawn onto itself). Negative destination sizes mirror. `imageSmoothingEnabled` and `imageSmoothingQuality` (`low`, `medium`, `high`) select nearest, bilinear or bicubic sampling; reductions below half size are pre-averaged. Non-finite arguments draw nothing.
 
@@ -279,7 +279,7 @@ Matching follows the CSS `font` shorthand: style, weight, size and a family list
 
 ## Performance notes
 
-Measured numbers are in [docs/benchmarks.md](https://github.com/disgmetidev/easelkit/blob/main/docs/benchmarks.md) (`node bench/run.cjs`). In short: drawing is slower than a Skia-based binding (about 2x for fills, 10x to 30x for text, scaled images and shadows), PNG encoding is faster. What is true by construction:
+Measured numbers are in [docs/benchmarks.md](https://github.com/disgmetidev/easelkit/blob/main/docs/benchmarks.md) (`node bench/run.cjs`). In short: drawing is slower than a Skia-based binding (about 2x to 3x for fills, 5x to 8x for text, shadows and scaled images), PNG encoding is faster. What is true by construction:
 
 - `encode()` and the callback and stream forms encode on the thread pool; `toBuffer()` without callback blocks the calling thread.
 - Drawing calls run on the calling thread. Each call crosses the Node-API boundary once.

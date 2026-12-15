@@ -1,6 +1,8 @@
-use tiny_skia::FillRule;
+use tiny_skia::{FillRule, Pixmap, PixmapPaint};
 
+use super::glyph_cache::{self, SUBPIXELS};
 use super::{Canvas, Direction, TextAlign, TextBaseline};
+use crate::style::Style;
 use crate::error::Result;
 use crate::font::{Shaped, TextStyle, library};
 use crate::fontspec::FontSpec;
@@ -126,23 +128,25 @@ impl Canvas {
         Placement { anchor, baseline_offset }
     }
 
-    fn text_path(&self, text: &str, x: f64, y: f64, max_width: Option<f64>) -> Result<Option<Path>> {
-        let shaped = self.shape(text)?;
+    /// Left edge, baseline and horizontal squeeze in user space, or None when nothing is drawn.
+    fn layout(&self, shaped: &Shaped, x: f64, y: f64, max_width: Option<f64>) -> Option<(f64, f64, f64)> {
         if !x.is_finite() || !y.is_finite() {
-            return Ok(None);
+            return None;
         }
         let mut squeeze = 1.0;
         if let Some(max) = max_width {
             if max.is_nan() || max <= 0.0 {
-                return Ok(None);
+                return None;
             }
             if shaped.width > max {
                 squeeze = max / shaped.width;
             }
         }
-        let place = self.place(&shaped);
-        let left = x - place.anchor * squeeze;
-        let baseline = y + place.baseline_offset;
+        let place = self.place(shaped);
+        Some((x - place.anchor * squeeze, y + place.baseline_offset, squeeze))
+    }
+
+    fn glyph_path(&self, shaped: &Shaped, left: f64, baseline: f64, squeeze: f64) -> Path {
         let ctm = self.state.ctm;
         let mut path = Path::new();
         for glyph in &shaped.glyphs {
@@ -174,21 +178,107 @@ impl Canvas {
                 }
             }
         }
-        Ok(Some(path))
+        path
     }
 
     pub fn fill_text(&mut self, text: &str, x: f64, y: f64, max_width: Option<f64>) -> Result<()> {
-        if let Some(path) = self.text_path(text, x, y, max_width)? {
-            self.fill_device_path(&path, FillRule::Winding);
+        let shaped = self.shape(text)?;
+        let Some((left, baseline, squeeze)) = self.layout(&shaped, x, y, max_width) else { return Ok(()) };
+        if self.fill_cached_glyphs(&shaped, left, baseline, squeeze) {
+            return Ok(());
         }
+        let path = self.glyph_path(&shaped, left, baseline, squeeze);
+        self.fill_device_path(&path, FillRule::Winding);
         Ok(())
     }
 
     pub fn stroke_text(&mut self, text: &str, x: f64, y: f64, max_width: Option<f64>) -> Result<()> {
-        if let Some(path) = self.text_path(text, x, y, max_width)? {
+        let shaped = self.shape(text)?;
+        if let Some((left, baseline, squeeze)) = self.layout(&shaped, x, y, max_width) {
+            let path = self.glyph_path(&shaped, left, baseline, squeeze);
             self.stroke_device_path(&path);
         }
         Ok(())
+    }
+
+    /// Fast path for the common case: a solid color, a transform that only scales uniformly and
+    /// translates, and no recording. Glyphs come from a cache of coverage masks placed on a quarter
+    /// pixel grid in both directions, composited as one layer. Returns false
+    /// when the case is not covered and the caller must fill the outlines instead.
+    fn fill_cached_glyphs(&mut self, shaped: &Shaped, left: f64, baseline: f64, squeeze: f64) -> bool {
+        const MAX_SIZE: f64 = 150.0;
+        const MAX_LAYER_PIXELS: usize = 1 << 24;
+        let ctm = self.state.ctm;
+        let Style::Color(color) = &self.state.fill else { return false };
+        let uniform = ctm.b == 0.0 && ctm.c == 0.0 && ctm.a > 0.0 && (ctm.a - ctm.d).abs() <= ctm.a * 1e-9;
+        if self.recorder.is_some() || self.pixmap.is_none() || squeeze != 1.0 || !uniform || shaped.glyphs.is_empty() {
+            return false;
+        }
+        if self.state.font.size * ctm.a > MAX_SIZE {
+            return false;
+        }
+        let tint = color.to_skia(self.state.alpha as f32).premultiply().to_color_u8();
+
+        let mut placed = Vec::with_capacity(shaped.glyphs.len());
+        let (mut x0, mut y0, mut x1, mut y1) = (i32::MAX, i32::MAX, i32::MIN, i32::MIN);
+        for glyph in &shaped.glyphs {
+            let dx = ctm.a * (left + glyph.x) + ctm.e;
+            let dy = ctm.d * (baseline + glyph.y) + ctm.f;
+            if !(dx.is_finite() && dy.is_finite()) || dx.abs() > 1e7 || dy.abs() > 1e7 {
+                return false;
+            }
+            let split = |v: f64| {
+                let steps = (v * SUBPIXELS as f64).round() as i64;
+                (steps.div_euclid(SUBPIXELS as i64) as i32, steps.rem_euclid(SUBPIXELS as i64) as u8)
+            };
+            let ((ix, sub_x), (iy, sub_y)) = (split(dx), split(dy));
+            let Some(mask) = glyph_cache::mask(shaped.generation, glyph, (glyph.scale * ctm.a) as f32, (sub_x, sub_y)) else { continue };
+            let (gx, gy) = (ix + mask.left, iy + mask.top);
+            x0 = x0.min(gx);
+            y0 = y0.min(gy);
+            x1 = x1.max(gx + mask.width as i32);
+            y1 = y1.max(gy + mask.height as i32);
+            placed.push((mask, gx, gy));
+        }
+        if placed.is_empty() {
+            return true;
+        }
+        let (w, h) = ((x1 - x0) as usize, (y1 - y0) as usize);
+        if w * h > MAX_LAYER_PIXELS {
+            return false;
+        }
+        let mut coverage = vec![0u8; w * h];
+        for (mask, gx, gy) in &placed {
+            let ox = (gx - x0) as usize;
+            for row in 0..mask.height {
+                let dst = &mut coverage[((gy - y0) as usize + row) * w + ox..][..mask.width];
+                let src = &mask.alpha[row * mask.width..][..mask.width];
+                for (d, s) in dst.iter_mut().zip(src) {
+                    *d = d.saturating_add(*s);
+                }
+            }
+        }
+        let scale = |v: u8, c: u8| ((v as u32 * c as u32 + 127) / 255) as u8;
+        let tinted = |c: u8| [scale(tint.red(), c), scale(tint.green(), c), scale(tint.blue(), c), scale(tint.alpha(), c)];
+
+        let clip = self.state.clip.clone();
+        let mut draw = |target: &mut Pixmap, ts: tiny_skia::Transform, mask: Option<&tiny_skia::Mask>, blend| {
+            let whole_pixels = ts.sx == 1.0 && ts.sy == 1.0 && ts.kx == 0.0 && ts.ky == 0.0 && ts.tx.fract() == 0.0 && ts.ty.fract() == 0.0;
+            if blend == tiny_skia::BlendMode::SourceOver && mask.is_none() && whole_pixels {
+                blend_over(target, x0 + ts.tx as i32, y0 + ts.ty as i32, w, &coverage, &tinted);
+                return;
+            }
+            let Some(mut layer) = Pixmap::new(w as u32, h as u32) else { return };
+            for (px, &c) in layer.data_mut().as_chunks_mut::<4>().0.iter_mut().zip(&coverage) {
+                if c != 0 {
+                    *px = tinted(c);
+                }
+            }
+            let paint = PixmapPaint { blend_mode: blend, ..PixmapPaint::default() };
+            target.draw_pixmap(x0, y0, layer.as_ref(), &paint, ts, mask);
+        };
+        self.render(Some([x0 as f64, y0 as f64, x1 as f64, y1 as f64]), clip.as_deref(), &mut draw);
+        true
     }
 
     pub fn measure_text(&self, text: &str) -> Result<TextMetrics> {
@@ -228,5 +318,32 @@ impl Canvas {
             alphabetic_baseline: 0.0 - bo,
             ideographic_baseline: -em_descent - bo,
         })
+    }
+}
+
+/// Source-over of premultiplied pixels `tinted(coverage)` onto the target, whose top left of the
+/// coverage grid (`w` pixels per row) is at (ox, oy). Pixels outside the target are skipped.
+fn blend_over(target: &mut Pixmap, ox: i32, oy: i32, w: usize, coverage: &[u8], tinted: &dyn Fn(u8) -> [u8; 4]) {
+    let (tw, th) = (target.width() as i32, target.height() as i32);
+    let rows = coverage.len() / w;
+    let stride = tw as usize;
+    let data = target.data_mut().as_chunks_mut::<4>().0;
+    for row in 0..rows {
+        let y = oy + row as i32;
+        if y < 0 || y >= th {
+            continue;
+        }
+        for (col, &c) in coverage[row * w..][..w].iter().enumerate() {
+            let x = ox + col as i32;
+            if c == 0 || x < 0 || x >= tw {
+                continue;
+            }
+            let src = tinted(c);
+            let dst = &mut data[y as usize * stride + x as usize];
+            let keep = 255 - src[3] as u32;
+            for k in 0..4 {
+                dst[k] = (src[k] as u32 + ((dst[k] as u32 * keep + 255) >> 8)).min(255) as u8;
+            }
+        }
     }
 }

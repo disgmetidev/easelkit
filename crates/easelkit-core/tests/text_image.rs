@@ -537,3 +537,21 @@ fn svg_text_uses_registered_fonts() {
     assert_eq!((img.width(), img.height()), (80, 30));
     assert!(img.pixmap().data().as_chunks::<4>().0.iter().any(|p| p[3] > 200));
 }
+
+#[test]
+fn cached_glyph_path_stays_close_to_outline_fill() {
+    let draw = |tilt: f64| {
+        let mut c = canvas(300, 60);
+        c.set_font("28px DejaVu Sans");
+        c.set_fill_style(Style::Color(Rgba::BLACK));
+        // A rotation this small leaves the pixels alone but sends the text down the outline path.
+        c.rotate(tilt);
+        c.fill_text("Glyph cache 0123", 10.3, 40.4, None).unwrap();
+        rgba(&c)
+    };
+    let (fast, exact) = (draw(0.0), draw(1e-12));
+    let total: u64 = fast.iter().zip(&exact).map(|(a, b)| a.abs_diff(*b) as u64).sum();
+    let ink: u64 = exact.iter().map(|v| *v as u64).sum();
+    assert!(ink > 0);
+    assert!((total as f64) < ink as f64 * 0.25, "difference {total} against ink {ink}");
+}

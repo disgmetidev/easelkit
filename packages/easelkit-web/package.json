@@ -1,6 +1,6 @@
 {
   "name": "easelkit-web",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "easelkit compiled to WebAssembly for the browser: the same renderer as the Node package, same pixels",
   "author": "disgmetidev",
   "license": "MIT",

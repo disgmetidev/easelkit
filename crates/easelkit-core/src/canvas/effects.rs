@@ -86,9 +86,47 @@ impl Canvas {
 
         let paint = PixmapPaint { blend_mode: op.to_skia(), ..PixmapPaint::default() };
         let under = shadow.and_then(|s| filter::shadow_of(&layer, x0, y0, s.dx, s.dy, s.sigma, s.color, [0, 0, cw, ch]));
+        let plain = mask.is_none() && op.to_skia() == BlendMode::SourceOver;
+        let mut put = |x: i32, y: i32, src: &Pixmap| {
+            if plain {
+                source_over(pixmap, x, y, src);
+            } else {
+                pixmap.draw_pixmap(x, y, src.as_ref(), &paint, Transform::identity(), mask);
+            }
+        };
         if let Some((sx, sy, pix)) = under {
-            pixmap.draw_pixmap(sx, sy, pix.as_ref(), &paint, Transform::identity(), mask);
+            put(sx, sy, &pix);
         }
-        pixmap.draw_pixmap(x0, y0, layer.as_ref(), &paint, Transform::identity(), mask);
+        put(x0, y0, &layer);
+    }
+}
+
+/// Source-over of `src` at (x, y), matching the rounding of tiny-skia's 8-bit pipeline.
+pub(super) fn source_over(dst: &mut Pixmap, x: i32, y: i32, src: &Pixmap) {
+    let (dw, dh) = (dst.width() as i32, dst.height() as i32);
+    let (sw, sh) = (src.width() as i32, src.height() as i32);
+    let (x0, x1) = (x.max(0), (x + sw).min(dw));
+    let (y0, y1) = (y.max(0), (y + sh).min(dh));
+    if x0 >= x1 || y0 >= y1 {
+        return;
+    }
+    let n = (x1 - x0) as usize;
+    let from = src.data().as_chunks::<4>().0;
+    let to = dst.data_mut().as_chunks_mut::<4>().0;
+    for row in y0..y1 {
+        let s = &from[((row - y) * sw + (x0 - x)) as usize..][..n];
+        let d = &mut to[(row * dw + x0) as usize..][..n];
+        for (d, s) in d.iter_mut().zip(s) {
+            match s[3] {
+                0 => {}
+                255 => *d = *s,
+                a => {
+                    let keep = 255 - a as u32;
+                    for k in 0..4 {
+                        d[k] = (s[k] as u32 + ((d[k] as u32 * keep + 255) >> 8)).min(255) as u8;
+                    }
+                }
+            }
+        }
     }
 }

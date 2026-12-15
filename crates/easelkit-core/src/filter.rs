@@ -265,6 +265,25 @@ fn drop_shadow(layer: &mut Pixmap, dx: f64, dy: f64, blur_px: f64, color: Rgba) 
     *layer = out;
 }
 
+/// Copies the layer onto an empty pixmap at a whole pixel offset, dropping what falls outside.
+fn shadow_copy(dst: &mut Pixmap, layer: &Pixmap, tx: i32, ty: i32) {
+    let (dw, dh) = (dst.width() as i32, dst.height() as i32);
+    let (lw, lh) = (layer.width() as i32, layer.height() as i32);
+    let (x0, x1) = (tx.max(0), (tx + lw).min(dw));
+    let (y0, y1) = (ty.max(0), (ty + lh).min(dh));
+    if x0 >= x1 || y0 >= y1 {
+        return;
+    }
+    let n = (x1 - x0) as usize * 4;
+    let src = layer.data();
+    let out = dst.data_mut();
+    for y in y0..y1 {
+        let from = ((y - ty) * lw + (x0 - tx)) as usize * 4;
+        let to = (y * dw + x0) as usize * 4;
+        out[to..to + n].copy_from_slice(&src[from..from + n]);
+    }
+}
+
 /// Builds the blurred, tinted shadow of `layer`, which sits at (ox, oy) in the target space.
 /// The result is clipped to `limit` (x0, y0, x1, y1) widened by the blur reach, and its position
 /// in the target space is returned with it.
@@ -291,19 +310,25 @@ pub fn shadow_of(
     let tx = (ox as f64 + dx - x0 as f64) as f32;
     let ty = (oy as f64 + dy - y0 as f64) as f32;
     let fractional = tx.fract() != 0.0 || ty.fract() != 0.0;
-    let quality = if fractional { tiny_skia::FilterQuality::Bilinear } else { tiny_skia::FilterQuality::Nearest };
-    let paint = PixmapPaint { quality, ..PixmapPaint::default() };
-    shadow.draw_pixmap(0, 0, layer.as_ref(), &paint, Transform::from_translate(tx, ty), None);
+    if !fractional {
+        shadow_copy(&mut shadow, layer, tx as i32, ty as i32);
+    } else {
+        let paint = PixmapPaint { quality: tiny_skia::FilterQuality::Bilinear, ..PixmapPaint::default() };
+        shadow.draw_pixmap(0, 0, layer.as_ref(), &paint, Transform::from_translate(tx, ty), None);
+    }
 
     let (w, h) = (shadow.width() as usize, shadow.height() as usize);
     let mut alpha: Vec<u8> = shadow.data().as_chunks::<4>().0.iter().map(|p| p[3]).collect();
     blur(&mut alpha, w, h, 1, sigma);
+    let tint: Vec<[u8; 4]> = (0..=255u32)
+        .map(|a| {
+            let a = (a * color.a as u32 + 127) / 255;
+            let c = |v: u8| ((v as u32 * a + 127) / 255) as u8;
+            [c(color.r), c(color.g), c(color.b), a as u8]
+        })
+        .collect();
     for (px, a) in shadow.data_mut().as_chunks_mut::<4>().0.iter_mut().zip(alpha) {
-        let a = (a as u32 * color.a as u32 + 127) / 255;
-        px[0] = ((color.r as u32 * a + 127) / 255) as u8;
-        px[1] = ((color.g as u32 * a + 127) / 255) as u8;
-        px[2] = ((color.b as u32 * a + 127) / 255) as u8;
-        px[3] = a as u8;
+        *px = tint[a as usize];
     }
     Some((x0, y0, shadow))
 }

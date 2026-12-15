@@ -19,6 +19,9 @@ pub struct Outline {
 
 pub struct PlacedGlyph {
     pub outline: Arc<Outline>,
+    /// Identifies the glyph for caches; only meaningful together with `Shaped::generation`.
+    pub font: fontdb::ID,
+    pub glyph: u16,
     /// Pen position of the glyph origin in pixels, relative to the text origin. y grows downwards.
     pub x: f64,
     pub y: f64,
@@ -28,6 +31,8 @@ pub struct PlacedGlyph {
 
 pub struct Shaped {
     pub glyphs: Vec<PlacedGlyph>,
+    /// Changes whenever the registered fonts change, which invalidates anything keyed by glyph.
+    pub generation: u64,
     pub width: f64,
     pub rtl: bool,
     pub metrics: FontMetrics,
@@ -82,6 +87,7 @@ struct Inner {
     scale: ScaleContext,
     outlines: HashMap<(fontdb::ID, u16), Option<Arc<Outline>>>,
     metrics: HashMap<fontdb::ID, (f64, FontMetrics)>,
+    generation: u64,
 }
 
 fn new_font_system() -> FontSystem {
@@ -97,6 +103,7 @@ pub fn library() -> &'static Library {
             scale: ScaleContext::new(),
             outlines: HashMap::new(),
             metrics: HashMap::new(),
+            generation: 0,
         }),
     })
 }
@@ -106,6 +113,7 @@ impl Inner {
     fn forget_caches(&mut self) {
         self.outlines.clear();
         self.metrics.clear();
+        self.generation += 1;
     }
 
     fn face_key(&self, spec: &FontSpec) -> Option<(String, bool)> {
@@ -408,7 +416,7 @@ impl Library {
         let metrics = scale_metrics(base, spec.size);
         let text: String = text.chars().map(|c| if c.is_ascii_whitespace() { ' ' } else { c }).collect();
         if text.is_empty() || spec.size <= 0.0 {
-            return Ok(Shaped { glyphs: Vec::new(), width: 0.0, rtl: false, metrics });
+            return Ok(Shaped { glyphs: Vec::new(), generation: inner.generation, width: 0.0, rtl: false, metrics });
         }
 
         let attrs = Self::attrs_for(spec, &family, style.letter_spacing);
@@ -434,6 +442,8 @@ impl Library {
                 let size = g.font_size as f64;
                 placed.push(PlacedGlyph {
                     outline,
+                    font: g.font_id,
+                    glyph: g.glyph_id,
                     x: g.x as f64 + size * g.x_offset as f64 + extra,
                     y: g.y as f64 - size * g.y_offset as f64,
                     scale: size / upem,
@@ -441,7 +451,7 @@ impl Library {
             }
         }
         let spaces = if style.word_spacing != 0.0 { text.matches(' ').count() as f64 } else { 0.0 };
-        Ok(Shaped { glyphs: placed, width: width + spaces * style.word_spacing, rtl, metrics })
+        Ok(Shaped { glyphs: placed, generation: inner.generation, width: width + spaces * style.word_spacing, rtl, metrics })
     }
 }
 

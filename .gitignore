@@ -4,3 +4,4 @@ node_modules/
 packages/easelkit-web/wasm/
 packages/easelkit-web/dist/
 *.log
+.claude/

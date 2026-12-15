@@ -18,8 +18,8 @@ pub fn blur(data: &mut [u8], width: usize, height: usize, channels: usize, sigma
         [(d / 2, d / 2 - 1), (d / 2 - 1, d / 2), (d / 2, d / 2)]
     };
     for (left, right) in boxes {
-        box_pass(data, &mut tmp, width, height, channels, left, right, true);
-        box_pass(&tmp, data, width, height, channels, left, right, false);
+        box_pass(data, &mut tmp, width, height, channels, left, right);
+        box_pass_vertical(&tmp, data, width * channels, height, left, right);
     }
 }
 
@@ -53,23 +53,63 @@ fn kernel_pass(src: &[u8], dst: &mut [u8], w: usize, h: usize, ch: usize, kernel
     }
 }
 
-fn box_pass(src: &[u8], dst: &mut [u8], w: usize, h: usize, ch: usize, left: usize, right: usize, horizontal: bool) {
-    let (len, lines, step, line_step) = if horizontal { (w, h, ch, w * ch) } else { (h, w, w * ch, ch) };
+/// Division by the window size as a multiply and shift. Exact while 255 * size * size < 2^32.
+fn divider(size: u32) -> impl Fn(u32) -> u8 {
+    let exact = (255u64 * size as u64 * size as u64) < (1 << 32);
+    let m = (1u64 << 32) / size as u64 + 1;
+    let half = size / 2;
+    move |sum| if exact { (((sum + half) as u64 * m) >> 32) as u8 } else { ((sum + half) / size) as u8 }
+}
+
+fn box_pass_vertical(src: &[u8], dst: &mut [u8], row_len: usize, h: usize, left: usize, right: usize) {
     let size = (left + right + 1) as u32;
-    for line in 0..lines {
+    let div = divider(size);
+    let row = |i: usize| &src[i * row_len..][..row_len];
+    let mut sums = vec![0u32; row_len];
+    for i in 0..=right.min(h - 1) {
+        for (s, v) in sums.iter_mut().zip(row(i)) {
+            *s += *v as u32;
+        }
+    }
+    for i in 0..h {
+        for (d, s) in dst[i * row_len..][..row_len].iter_mut().zip(&sums) {
+            *d = div(*s);
+        }
+        let incoming = i + right + 1;
+        if incoming < h {
+            for (s, v) in sums.iter_mut().zip(row(incoming)) {
+                *s += *v as u32;
+            }
+        }
+        if i >= left {
+            for (s, v) in sums.iter_mut().zip(row(i - left)) {
+                *s -= *v as u32;
+            }
+        }
+    }
+}
+
+fn box_pass(src: &[u8], dst: &mut [u8], w: usize, h: usize, ch: usize, left: usize, right: usize) {
+    let size = (left + right + 1) as u32;
+    let div = divider(size);
+    for line in 0..h {
+        let from = &src[line * w * ch..][..w * ch];
+        let to = &mut dst[line * w * ch..][..w * ch];
+        if from.iter().all(|v| *v == 0) {
+            to.fill(0);
+            continue;
+        }
         for c in 0..ch {
-            let base = line * line_step + c;
-            let at = |i: usize| src[base + i * step] as u32;
             // Window covers [i - left, i + right]; pixels outside the image count as zero.
-            let mut sum: u32 = (0..=right.min(len - 1)).map(at).sum();
-            for i in 0..len {
-                dst[base + i * step] = ((sum + size / 2) / size) as u8;
+            let mut sum: u32 = (0..=right.min(w - 1)).map(|i| from[i * ch + c] as u32).sum();
+            for i in 0..w {
+                to[i * ch + c] = div(sum);
                 let incoming = i + right + 1;
-                if incoming < len {
-                    sum += at(incoming);
+                if incoming < w {
+                    sum += from[incoming * ch + c] as u32;
                 }
                 if i >= left {
-                    sum -= at(i - left);
+                    sum -= from[(i - left) * ch + c] as u32;
                 }
             }
         }

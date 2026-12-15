@@ -16,6 +16,7 @@ use crate::vector::{ClipNode, Recorder};
 pub use tiny_skia::{LineCap, LineJoin};
 
 mod effects;
+mod glyph_cache;
 mod image_draw;
 mod path_ops;
 mod pixels;
