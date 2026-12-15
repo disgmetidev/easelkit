@@ -127,12 +127,12 @@ Rewrite them only after confirming a rendering change is intended, then look at 
 `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It has not been run yet; expect to fix things on the first runs. Jobs:
 
 - `rust`: clippy with warnings as errors, and `cargo test --workspace`.
-- `build`: the eight native targets from `napi.targets`, each uploaded as an artifact named `binding-<target>`. Linux glibc uses `--use-napi-cross`, musl uses zig with `-x`, macOS and Windows build on their own runners (x64 on an arm Mac and arm64 on an x64 Windows runner are cross builds).
-- `test`: runs `node test/run.cjs` against the built binary on Linux x64 and arm64 (glibc), macOS arm64, Windows x64 and Windows arm64. `test-musl` runs the same inside `node:24-alpine` for x64 and arm64. `test-node-versions` runs Node 18, 20 and 22 on Linux x64.
+- `build`: the six native targets from `napi.targets`, each uploaded as an artifact named `binding-<target>`. Linux glibc uses `--use-napi-cross`, musl uses zig with `-x`, and Windows builds on its own runner (arm64 is a cross build on the x64 runner).
+- `test`: runs `node test/run.cjs` against the built binary on Linux x64 and arm64 (glibc), Windows x64 and Windows arm64. `test-musl` runs the same inside `node:24-alpine` for x64 and arm64. `test-node-versions` runs Node 18, 20 and 22 on Linux x64.
 - `types`: `npm run test:types`.
 - `web`: builds the wasm package and runs the byte-for-byte comparison with the native binary.
 
-Not covered: macOS x64 is built but not run (macOS jobs are separate because the hosted macOS runners can be unavailable, which would otherwise block every test job), and the browser build is not run in a browser in CI. For a manual browser check run `npm run build:web`, `node test/browser/serve.cjs` and open `http://localhost:8765/test/browser/index.html`; the page prints a hash that must match the native one for the same scene. The workflows never publish.
+Not covered: macOS has no binary. It was dropped because the package targets Linux servers (Discord bots) and browsers, and hosted macOS runners were unavailable; to add it back, restore `x86_64-apple-darwin` and `aarch64-apple-darwin` in `napi.targets`, run `npm run npm-dirs`, add the `darwin` case to `platformKey()` in `lib/native.cjs` and add macOS build and test jobs. The browser build is not run in a browser in CI.
 
 ## Publishing (not done by this repository's scripts)
 

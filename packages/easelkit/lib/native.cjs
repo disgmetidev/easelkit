@@ -24,9 +24,6 @@ function platformKey() {
     case 'win32':
       if (arch === 'x64' || arch === 'arm64') return `win32-${arch}-msvc`;
       break;
-    case 'darwin':
-      if (arch === 'x64' || arch === 'arm64') return `darwin-${arch}`;
-      break;
     case 'linux':
       if (arch === 'x64' || arch === 'arm64') return `linux-${arch}-${isMusl() ? 'musl' : 'gnu'}`;
       break;

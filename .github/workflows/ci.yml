@@ -57,54 +57,6 @@ jobs:
           path: packages/easelkit/*.node
           if-no-files-found: error
 
-  build-macos:
-    name: build ${{ matrix.target }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: macos-latest, target: x86_64-apple-darwin, flags: "" }
-          - { os: macos-latest, target: aarch64-apple-darwin, flags: "" }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
-      - uses: Swatinem/rust-cache@v2
-        with:
-          key: ${{ matrix.target }}
-      - uses: mlugg/setup-zig@v2
-        if: ${{ matrix.zig }}
-        with:
-          version: 0.14.1
-      - run: npm ci
-      - run: npm run build -w easelkit -- --target ${{ matrix.target }} ${{ matrix.flags }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: binding-${{ matrix.target }}
-          path: packages/easelkit/*.node
-          if-no-files-found: error
-
-  test-macos:
-    name: test aarch64-apple-darwin
-    needs: build-macos
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - uses: actions/download-artifact@v4
-        with:
-          name: binding-aarch64-apple-darwin
-          path: packages/easelkit
-      - run: node test/run.cjs
-
   test:
     name: test ${{ matrix.target }}
     needs: build

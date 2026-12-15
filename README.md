@@ -246,20 +246,18 @@ Differences from the Node package:
 
 ## Supported platforms
 
-The loader and the package layout cover these targets. Only Windows x64 has been built and tested. `.github/workflows/ci.yml` is written to build all eight and test seven of them, but it has not been run yet, so the other rows are unverified.
+The loader and the package layout cover these targets. Only Windows x64 has been built and tested. `.github/workflows/ci.yml` is written to build all six and test them, but it has not been run yet, so the other rows are unverified.
 
 | Platform | Package | Status |
 | --- | --- | --- |
 | Windows x64 | `@disgmetidev/easelkit-win32-x64-msvc` | built and tested |
 | Windows arm64 | `@disgmetidev/easelkit-win32-arm64-msvc` | not built; CI builds and tests it |
-| macOS x64 | `@disgmetidev/easelkit-darwin-x64` | not built; CI builds it, no test run |
-| macOS arm64 | `@disgmetidev/easelkit-darwin-arm64` | not built; CI builds and tests it |
 | Linux x64 glibc | `@disgmetidev/easelkit-linux-x64-gnu` | not built; CI builds and tests it |
 | Linux x64 musl | `@disgmetidev/easelkit-linux-x64-musl` | not built; CI builds and tests it |
 | Linux arm64 glibc | `@disgmetidev/easelkit-linux-arm64-gnu` | not built; CI builds and tests it |
 | Linux arm64 musl | `@disgmetidev/easelkit-linux-arm64-musl` | not built; CI builds and tests it |
 
-Android and FreeBSD are not targeted. The loader first tries a `.node` file next to the package, then the platform package. `EASELKIT_NATIVE_PATH` overrides both.
+macOS, Android and FreeBSD are not targeted: there is no native binary for them, so `require('easelkit')` throws `ERR_NATIVE_BINARY_NOT_FOUND` on a Mac. Use the browser build (`easelkit-web`), or run the code on Linux or Windows, for example in a container, until macOS is added. The loader first tries a `.node` file next to the package, then the platform package. `EASELKIT_NATIVE_PATH` overrides both.
 
 ## Fonts
 
