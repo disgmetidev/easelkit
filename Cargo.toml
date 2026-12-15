@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = ["crates/easelkit-core", "crates/easelkit-node", "crates/easelkit-wasm"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["disgmetidev"]
+
+[workspace.dependencies]
+tiny-skia = { version = "0.12.0", default-features = false, features = ["std", "simd"] }
+png = "0.18.1"
+jpeg-encoder = "0.7.1"
+svgtypes = "0.16.2"
+resvg = { version = "0.51.0", default-features = false, features = ["fontdb", "raster-images"] }
+pdf-writer = "0.16.0"
+miniz_oxide = "0.9.1"
+usvg = { version = "0.51.0", default-features = false, features = ["fontdb"] }
+thiserror = "2.0.21"
+cosmic-text = { version = "0.19.0", default-features = false, features = ["std", "swash"] }
+swash = "0.2.11"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+napi = { version = "3.17.0", default-features = false, features = ["napi8"] }
+napi-derive = "3.8.0"
+napi-build = "2.7.0"
+wasm-bindgen = "=0.2.130"
+js-sys = "0.3"
+wasm-bindgen-futures = "0.4"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+
+[profile.wasm]
+inherits = "release"
+strip = "debuginfo"
+opt-level = "s"

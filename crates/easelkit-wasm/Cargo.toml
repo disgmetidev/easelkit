@@ -1,0 +1,17 @@
+[package]
+name = "easelkit-wasm"
+description = "wasm-bindgen binding for easelkit-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+easelkit-core = { path = "../easelkit-core" }
+wasm-bindgen.workspace = true
+js-sys.workspace = true
+wasm-bindgen-futures.workspace = true

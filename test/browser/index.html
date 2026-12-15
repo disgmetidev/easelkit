@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>easelkit-web check</title>
+<body style="font: 14px sans-serif">
+<pre id="log">loading</pre>
+<img id="out" alt="">
+<script type="module">
+import { createCanvas, GlobalFonts, loadImage } from '/packages/easelkit-web/dist/index.js';
+
+const log = [];
+try {
+  const font = await (await fetch('/test/fixtures/fonts/DejaVuSans.ttf')).arrayBuffer();
+  GlobalFonts.register(new Uint8Array(font));
+
+  const canvas = createCanvas(300, 120);
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 300, 0);
+  g.addColorStop(0, '#f72585');
+  g.addColorStop(1, '#4cc9f0');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 300, 120);
+  ctx.fillStyle = 'white';
+  ctx.font = '32px DejaVu Sans';
+  ctx.fillText('easelkit wasm', 20, 70);
+
+  const url = canvas.toDataURL();
+  document.getElementById('out').src = url;
+  const back = await loadImage(url);
+  const pdf = createCanvas(50, 50, 'pdf');
+  pdf.getContext('2d').fillRect(5, 5, 20, 20);
+  const raw = canvas.toBuffer('raw');
+  let hash = 0;
+  for (const byte of raw) hash = (Math.imul(hash, 31) + byte) | 0;
+  log.push('ok', `png round trip ${back.width}x${back.height}`, `pdf ${pdf.toBuffer('application/pdf').length} bytes`, `hash ${hash}`);
+} catch (err) {
+  log.push('failed', String(err && err.stack || err));
+}
+document.getElementById('log').textContent = log.join('\n');
+</script>

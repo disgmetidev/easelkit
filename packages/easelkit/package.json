@@ -1,0 +1,62 @@
+{
+  "name": "easelkit",
+  "version": "0.1.0",
+  "description": "2D canvas for Node.js and the browser, API-compatible with node-canvas and the Web Canvas API",
+  "author": "disgmetidev",
+  "license": "MIT",
+  "repository": "",
+  "keywords": [
+    "canvas",
+    "2d",
+    "node-canvas",
+    "image",
+    "png",
+    "napi",
+    "rust"
+  ],
+  "main": "index.cjs",
+  "module": "index.mjs",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.cjs"
+    },
+    "./discord": {
+      "types": "./discord/index.d.ts",
+      "import": "./discord/index.mjs",
+      "require": "./discord/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.cjs",
+    "index.mjs",
+    "index.d.ts",
+    "lib/",
+    "discord/",
+    "*.node"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "napi": {
+    "binaryName": "easelkit",
+    "packageName": "@disgmetidev/easelkit",
+    "targets": [
+      "x86_64-unknown-linux-gnu",
+      "x86_64-unknown-linux-musl",
+      "aarch64-unknown-linux-gnu",
+      "aarch64-unknown-linux-musl",
+      "x86_64-apple-darwin",
+      "aarch64-apple-darwin",
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc"
+    ]
+  },
+  "scripts": {
+    "build": "napi build --platform --release --binary-only --manifest-path ../../crates/easelkit-node/Cargo.toml --output-dir .",
+    "build:debug": "napi build --platform --binary-only --manifest-path ../../crates/easelkit-node/Cargo.toml --output-dir ."
+  }
+}

@@ -1,0 +1,6 @@
+target/
+node_modules/
+*.node
+packages/easelkit-web/wasm/
+packages/easelkit-web/dist/
+*.log

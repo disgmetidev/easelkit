@@ -1,0 +1,24 @@
+[package]
+name = "easelkit-core"
+description = "2D canvas rendering engine used by easelkit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+tiny-skia.workspace = true
+png.workspace = true
+jpeg-encoder.workspace = true
+svgtypes.workspace = true
+resvg.workspace = true
+usvg.workspace = true
+pdf-writer.workspace = true
+miniz_oxide.workspace = true
+thiserror.workspace = true
+cosmic-text.workspace = true
+swash.workspace = true
+image.workspace = true
+
+[dev-dependencies]
+lopdf = { version = "0.48.0", default-features = false }

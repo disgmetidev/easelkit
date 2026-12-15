@@ -1,0 +1,33 @@
+{
+  "name": "@disgmetidev/easelkit-linux-arm64-musl",
+  "version": "0.1.0",
+  "cpu": [
+    "arm64"
+  ],
+  "main": "easelkit.linux-arm64-musl.node",
+  "files": [
+    "easelkit.linux-arm64-musl.node"
+  ],
+  "description": "2D canvas for Node.js and the browser, API-compatible with node-canvas and the Web Canvas API",
+  "keywords": [
+    "canvas",
+    "2d",
+    "node-canvas",
+    "image",
+    "png",
+    "napi",
+    "rust"
+  ],
+  "author": "disgmetidev",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": "",
+  "os": [
+    "linux"
+  ],
+  "libc": [
+    "musl"
+  ]
+}

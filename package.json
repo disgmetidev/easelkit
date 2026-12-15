@@ -1,0 +1,24 @@
+{
+  "name": "easelkit-workspace",
+  "private": true,
+  "author": "disgmetidev",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@napi-rs/cli": "3.12.0",
+    "@types/node": "24.19.5",
+    "typescript": "7.0.2"
+  },
+  "scripts": {
+    "build": "npm run build -w easelkit",
+    "build:debug": "npm run build:debug -w easelkit",
+    "test:rust": "cargo test -p easelkit-core",
+    "test:js": "node test/run.cjs",
+    "test": "npm run test:rust && npm run test:types && npm run test:js",
+    "npm-dirs": "napi create-npm-dirs --package-json-path packages/easelkit/package.json --npm-dir npm",
+    "test:types": "tsc -p test/types/tsconfig.json && tsc -p test/types/tsconfig.web.json",
+    "build:web": "npm run build -w easelkit-web"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@disgmetidev/easelkit-win32-arm64-msvc",
+  "version": "0.1.0",
+  "cpu": [
+    "arm64"
+  ],
+  "main": "easelkit.win32-arm64-msvc.node",
+  "files": [
+    "easelkit.win32-arm64-msvc.node"
+  ],
+  "description": "2D canvas for Node.js and the browser, API-compatible with node-canvas and the Web Canvas API",
+  "keywords": [
+    "canvas",
+    "2d",
+    "node-canvas",
+    "image",
+    "png",
+    "napi",
+    "rust"
+  ],
+  "author": "disgmetidev",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": "",
+  "os": [
+    "win32"
+  ]
+}
