@@ -23,7 +23,10 @@
   "engines": {
     "node": ">=18"
   },
-  "repository": "",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/disgmetidev/easelkit.git"
+  },
   "os": [
     "linux"
   ],

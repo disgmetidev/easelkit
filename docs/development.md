@@ -139,8 +139,8 @@ Not covered: macOS has no binary. It was dropped because the package targets Lin
 Nothing here runs `npm publish` or `cargo publish`. Checklist before the first release:
 
 1. Names: `easelkit`, `easelkit-web`, `@disgmetidev/easelkit`, `@disgmetidev/easelkit-web` and the platform packages returned 404 from the npm registry on 2026-12-15, so they looked unused. npm can still refuse a name that is too close to an existing one when you publish; if it refuses `easelkit`, rename the main package to `@disgmetidev/easelkit` (and the web one likewise).
-2. Create the GitHub repository, push, and fill in `repository` in every package.json (`packages/easelkit`, `packages/easelkit-web`, `npm/*`).
-3. Let CI run on all targets and fix what fails. The reference images were produced by this renderer on Windows, so a failure elsewhere is a real difference to inspect, not an outdated file.
+2. Done: the repository is https://github.com/disgmetidev/easelkit and `repository` is filled in.
+3. Done on 2026-12-15: CI run 49661309060 built and tested the six targets, Node 18, 20 and 22, the types and the browser bundle, all green. Re-check that the latest run on `main` is green before publishing. The reference images were produced on Windows and also passed on Linux and arm64.
 4. Download the `binding-*` artifacts into `packages/easelkit/artifacts/<target>/`, then `npx napi artifacts --package-json-path packages/easelkit/package.json --output-dir packages/easelkit/artifacts --npm-dir npm` copies each binary into `npm/<platform>/`.
 5. `napi prepublish -t npm` adds `optionalDependencies` to `packages/easelkit/package.json`.
 6. Run `npm run build:web` and the manual browser check above.

@@ -4,7 +4,11 @@
   "description": "2D canvas for Node.js and the browser, API-compatible with node-canvas and the Web Canvas API",
   "author": "disgmetidev",
   "license": "MIT",
-  "repository": "",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/disgmetidev/easelkit.git",
+    "directory": "packages/easelkit"
+  },
   "keywords": [
     "canvas",
     "2d",
