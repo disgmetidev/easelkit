@@ -175,15 +175,56 @@ test('profileCard lays out bio and stats', async () => {
     tag: '@nico',
     bio: 'Writes Rust and TypeScript. '.repeat(10),
     stats: [{ label: 'Messages', value: 12345 }, { label: 'Joined', value: '2021' }],
+    roles: [{ name: 'Admin', color: '#ff0000' }, 'Builder'],
+    status: 'idle',
     avatar: solidPng(10, 20, 200, 32),
     fontFamily: FONT,
     accent: '#445566',
     background: '#111111',
   });
-  assert.equal(canvas.height, 380);
-  assert.deepEqual(pixelAt(canvas, 350, 20), [68, 85, 102, 255], 'header uses the accent');
+  assert.equal(canvas.width, 760);
+  assert.equal(canvas.height, 480);
+  assert.deepEqual(pixelAt(canvas, 44 + 62, 140), [10, 20, 200, 255], 'avatar is centered on the banner edge');
+  const [r, g, b, alpha] = pixelAt(canvas, 600, 20);
+  assert.equal(alpha, 255);
+  assert.ok(b > r && b > g, 'banner is tinted with the accent');
   await assert.rejects(d.profileCard({ username: 'x', stats: [1, 2, 3, 4, 5] }), code('ERR_INVALID_ARGUMENT'));
   await assert.rejects(d.profileCard({}), code('ERR_INVALID_ARGUMENT'));
+  await assert.rejects(d.profileCard({ username: 'x', roles: [1, 2, 3, 4, 5] }), code('ERR_INVALID_ARGUMENT'));
+  await assert.rejects(d.profileCard({ username: 'x', status: 'busy' }), code('ERR_INVALID_ARGUMENT'));
+});
+
+test('banner cards draw the avatar and use the accent', async () => {
+  const avatar = solidPng(0, 200, 0, 64);
+  const pad = 300 * 0.14;
+  const cx = Math.round(pad + (300 - pad * 2) / 2);
+  const common = { username: 'a-rather-long-username-for-the-banner-width', avatar, fontFamily: FONT, accent: '#ff8800', background: '#101010' };
+  const cards = [
+    await d.welcomeCard({ ...common, serverName: 'Test', memberCount: 12345 }),
+    await d.boostCard({ ...common, serverName: 'Test', boosts: 14, tier: 2 }),
+    await d.levelUpCard({ ...common, level: 7, previousLevel: 6, reward: 'A role' }),
+  ];
+  for (const canvas of cards) {
+    assert.equal(canvas.width, 1000);
+    assert.equal(canvas.height, 300);
+    assert.deepEqual(pixelAt(canvas, cx, 150), [0, 200, 0, 255]);
+    assert.equal(pixelAt(canvas, 2, 2)[3], 0, 'corners are rounded');
+    const { data } = pixelsOf(canvas);
+    let accent = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i] === 255 && data[i + 1] === 136 && data[i + 2] === 0) accent++;
+    assert.ok(accent > 1500, `accent pixels: ${accent}`);
+  }
+});
+
+test('banner cards validate input and work with only a username', async () => {
+  for (const make of [d.welcomeCard, d.boostCard]) {
+    await assert.rejects(make(), code('ERR_INVALID_ARGUMENT'));
+    await assert.rejects(make({ username: 5 }), code('ERR_INVALID_ARGUMENT'));
+    assert.equal((await make({ username: 'a', fontFamily: FONT })).width, 1000);
+  }
+  await assert.rejects(d.levelUpCard({ username: 'a' }), code('ERR_INVALID_ARGUMENT'));
+  await assert.rejects(d.welcomeCard({ username: 'a', memberCount: Infinity }), code('ERR_INVALID_ARGUMENT'));
+  assert.equal((await d.levelUpCard({ username: 'a', level: 2, fontFamily: FONT, width: 800, height: 240 })).height, 240);
 });
 
 test('toAttachment encodes png and jpeg with names and content types', async () => {

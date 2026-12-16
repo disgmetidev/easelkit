@@ -105,6 +105,10 @@ export interface CardOptions {
   background?: string;
   backgroundImage?: AvatarSource;
   backgroundOpacity?: number;
+  /** Draw the avatar, blurred, behind the card. Default true; ignored when backgroundImage is set. */
+  backdrop?: boolean;
+  /** Draws a status dot on the avatar. */
+  status?: 'online' | 'idle' | 'dnd' | 'offline';
   accent?: string;
   textColor?: string;
 }
@@ -120,11 +124,40 @@ export interface RankCardOptions extends CardOptions {
 export interface ProfileCardOptions extends CardOptions {
   tag?: string;
   bio?: string;
+  /** Up to four roles, shown as chips with a colored dot. */
+  roles?: (string | { name: string; color?: string })[];
+  /** Up to four. */
   stats?: { label: string; value: string | number }[];
+}
+
+export interface WelcomeCardOptions extends CardOptions {
+  serverName?: string;
+  memberCount?: number;
+}
+
+export interface BoostCardOptions extends CardOptions {
+  serverName?: string;
+  /** Total boosts on the server. */
+  boosts?: number;
+  /** Server boost level, 0 to 3. */
+  tier?: number;
+}
+
+export interface LevelUpCardOptions extends CardOptions {
+  level: number;
+  previousLevel?: number;
+  /** Shown as "Unlocked: <reward>". */
+  reward?: string;
 }
 
 export function rankCard(options: RankCardOptions): Promise<Canvas>;
 export function profileCard(options: ProfileCardOptions): Promise<Canvas>;
+/** 1000x300 by default. */
+export function welcomeCard(options: WelcomeCardOptions): Promise<Canvas>;
+/** 1000x300 by default. */
+export function boostCard(options: BoostCardOptions): Promise<Canvas>;
+/** 1000x300 by default. */
+export function levelUpCard(options: LevelUpCardOptions): Promise<Canvas>;
 
 export interface Attachment {
   attachment: Buffer;

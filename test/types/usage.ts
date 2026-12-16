@@ -82,12 +82,17 @@ pdfCanvas.toBuffer('application/pdf', { title: 5 });
 
 export { widthPx, family, hit, png, jpeg, url, none, pdfBytes, pdfStream, svgBytes, pdfConfig };
 
-import { rankCard, toAttachment, wrapText, type Attachment } from '../../packages/easelkit/discord';
+import { rankCard, welcomeCard, boostCard, levelUpCard, toAttachment, wrapText, type Attachment } from '../../packages/easelkit/discord';
 async function discordUsage(): Promise<Attachment> {
   const card = await rankCard({ username: 'a', level: 1, xp: 1, requiredXp: 2 });
   wrapText(card.getContext('2d'), 'text', 100, { maxLines: 2 });
   // @ts-expect-error requiredXp is required
   await rankCard({ username: 'a', level: 1, xp: 1 });
+  await welcomeCard({ username: 'a', serverName: 'x', memberCount: 3 });
+  await boostCard({ username: 'a', boosts: 2, tier: 1 });
+  await levelUpCard({ username: 'a', level: 3, reward: 'role' });
+  // @ts-expect-error level is required
+  await levelUpCard({ username: 'a' });
   return toAttachment(card, 'rank.png');
 }
 export { discordUsage };
