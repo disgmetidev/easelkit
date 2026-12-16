@@ -1,6 +1,6 @@
 {
   "name": "easelkit",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "2D canvas for Node.js and the browser, API-compatible with node-canvas and the Web Canvas API",
   "author": "disgmetidev",
   "license": "MIT",

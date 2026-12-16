@@ -1,12 +1,12 @@
 // Draws an animated level-up card frame by frame with easelkit and writes docs/images/discord-level-up.gif.
 // easelkit encodes PNG, JPEG, SVG and PDF but not GIF, so the frames are joined by ffmpeg, which must be on PATH.
-// Run: node docs/examples/discord-animation.cjs
+// Run: node docs/examples/discord-level-up-gif.cjs
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { createCanvas, GlobalFonts } = require('../../packages/easelkit');
-const { loadAvatar, drawAvatar, roundRect, progressBar, fitText } = require('../../packages/easelkit/discord/index.cjs');
+const { createCanvas, GlobalFonts } = require('easelkit');
+const { loadAvatar, drawAvatar, roundRect, progressBar, fitText } = require('easelkit/discord');
 
 GlobalFonts.loadFontsFromDir(path.join(__dirname, '..', '..', 'test', 'fixtures', 'fonts'));
 const FONT = '"DejaVu Sans"';

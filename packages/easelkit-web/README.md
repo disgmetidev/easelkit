@@ -17,25 +17,25 @@ document.querySelector('img').src = canvas.toDataURL();
 
 ## Gallery
 
-Every image below was rendered by the WebAssembly build of this package. The drawing code is in [scenes.mjs](https://github.com/disgmetidev/easelkit/blob/main/docs/examples/web/scenes.mjs) and uses only `createCanvas` and Canvas 2D calls; [render.mjs](https://github.com/disgmetidev/easelkit/blob/main/docs/examples/web/render.mjs) writes the files. All names and numbers are sample values.
+Every image below was rendered by the WebAssembly build of this package. Click an image to open the code that draws it; the helpers they share are in [common.mjs](https://github.com/disgmetidev/easelkit/blob/main/docs/examples/web/common.mjs). All names and numbers are sample values.
 
-![Animated article header with a typed headline](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-article-header.gif)
+[![Animated article header with a typed headline](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-article-header.gif)](https://github.com/disgmetidev/easelkit/blob/main/docs/examples/web/article-header.mjs)
 
 ### Game stats
 
-![Game server status with players online, TPS, ping, uptime and staff](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-server-stats.png)
+[![Game server status with players online, TPS, ping, uptime and staff](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-server-stats.png)](https://github.com/disgmetidev/easelkit/blob/main/docs/examples/web/server-stats.mjs)
 
-![VALORANT competitive profile with agents, weapons and recent matches](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-valorant-stats.png)
+[![VALORANT competitive profile with agents, weapons and recent matches](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-valorant-stats.png)](https://github.com/disgmetidev/easelkit/blob/main/docs/examples/web/valorant-stats.mjs)
 
-![Season summary with score per match and results](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-season-summary.png)
+[![Season summary with score per match and results](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-season-summary.png)](https://github.com/disgmetidev/easelkit/blob/main/docs/examples/web/season-summary.mjs)
 
 VALORANT and the names of its agents, maps and weapons are trademarks of Riot Games. This example only uses them as text and is not affiliated with or endorsed by Riot Games.
 
 ### Community
 
-![Community activity with most active members and messages per day](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-community-widget.png)
+[![Community activity with most active members and messages per day](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-community-widget.png)](https://github.com/disgmetidev/easelkit/blob/main/docs/examples/web/community-widget.mjs)
 
-<img alt="Collectible card" src="https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-collectible-card.png" width="400">
+<a href="https://github.com/disgmetidev/easelkit/blob/main/docs/examples/web/collectible-card.mjs"><img alt="Collectible card" src="https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-collectible-card.png" width="400"></a>
 
 ## Loading
 
