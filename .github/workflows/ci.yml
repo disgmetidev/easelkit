@@ -96,7 +96,7 @@ jobs:
         with:
           name: binding-${{ matrix.target }}
           path: packages/easelkit
-      - run: docker run --rm -v "$PWD:/work" -w /work node:24-alpine node test/run.cjs
+      - run: docker run --rm -v "$PWD:/work" -w /work public.ecr.aws/docker/library/node:24-alpine node test/run.cjs
 
   test-node-versions:
     name: test node ${{ matrix.node }}
