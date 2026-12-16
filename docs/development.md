@@ -132,7 +132,7 @@ Rewrite them only after confirming a rendering change is intended, then look at 
 - `types`: `npm run test:types`.
 - `web`: builds the wasm package and runs the byte-for-byte comparison with the native binary.
 
-Not covered: macOS has no binary. It was dropped because the package targets Linux servers (Discord bots) and browsers, and hosted macOS runners were unavailable; to add it back, restore `x86_64-apple-darwin` and `aarch64-apple-darwin` in `napi.targets`, run `npm run npm-dirs`, add the `darwin` case to `platformKey()` in `lib/native.cjs` and add macOS build and test jobs. The browser build is not run in a browser in CI.
+Not covered: macOS has no binary. It was dropped because the package targets Linux servers (Discord bots) and browsers, and hosted macOS runners were unavailable; to add it back, restore `x86_64-apple-darwin` and `aarch64-apple-darwin` in `napi.targets`, run `npm run npm-dirs`, add the `darwin` entries to `BINARIES` in `lib/native.cjs` and add macOS build and test jobs. The browser build is not run in a browser in CI.
 
 ## Publishing (not done by this repository's scripts)
 

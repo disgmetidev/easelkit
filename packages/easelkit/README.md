@@ -291,7 +291,7 @@ The loader and the package layout cover these targets. Only Windows x64 has been
 | Linux arm64 glibc | `@disgmetidev/easelkit-linux-arm64-gnu` | not built; CI builds and tests it |
 | Linux arm64 musl | `@disgmetidev/easelkit-linux-arm64-musl` | not built; CI builds and tests it |
 
-macOS, Android and FreeBSD are not targeted: there is no native binary for them, so `require('easelkit')` throws `ERR_NATIVE_BINARY_NOT_FOUND` on a Mac. Use the browser build (`easelkit-web`), or run the code on Linux or Windows, for example in a container, until macOS is added. The loader first tries a `.node` file next to the package, then the platform package. `EASELKIT_NATIVE_PATH` overrides both.
+macOS, Android and FreeBSD are not targeted: there is no native binary for them, so `require('easelkit')` throws `ERR_NATIVE_BINARY_NOT_FOUND` on a Mac. Use the browser build (`easelkit-web`), or run the code on Linux or Windows, for example in a container, until macOS is added. The loader first tries a `.node` file next to the package, then the platform package. If you bundle your application, mark `easelkit` as external (`--external:easelkit` in esbuild), as with other native modules.
 
 ## Fonts
 
