@@ -1,33 +1,45 @@
 {
   "name": "@disgmetidev/easelkit-win32-x64-msvc",
-  "version": "0.1.2",
-  "cpu": [
-    "x64"
-  ],
-  "main": "easelkit.win32-x64-msvc.node",
-  "files": [
-    "easelkit.win32-x64-msvc.node"
-  ],
-  "description": "2D canvas for Node.js and the browser, API-compatible with node-canvas and the Web Canvas API",
+  "version": "0.1.3",
+  "description": "Native binary of easelkit for Windows x64. Installed automatically by the easelkit package.",
   "keywords": [
+    "easelkit",
     "canvas",
     "2d",
     "node-canvas",
-    "image",
-    "png",
     "napi",
-    "rust"
+    "native",
+    "rust",
+    "win32",
+    "x64"
   ],
   "author": "disgmetidev",
   "license": "MIT",
+  "homepage": "https://github.com/disgmetidev/easelkit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/disgmetidev/easelkit.git",
+    "directory": "npm/win32-x64-msvc"
+  },
+  "bugs": {
+    "url": "https://github.com/disgmetidev/easelkit/issues"
+  },
+  "main": "easelkit.win32-x64-msvc.node",
+  "files": [
+    "easelkit.win32-x64-msvc.node",
+    "README.md",
+    "LICENSE"
+  ],
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
   "engines": {
     "node": ">=18"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/disgmetidev/easelkit.git"
-  },
-  "os": [
-    "win32"
-  ]
+  "publishConfig": {
+    "access": "public"
+  }
 }

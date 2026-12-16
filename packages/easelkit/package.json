@@ -1,6 +1,6 @@
 {
   "name": "easelkit",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "2D canvas for Node.js and the browser, API-compatible with node-canvas and the Web Canvas API",
   "author": "disgmetidev",
   "license": "MIT",
@@ -61,11 +61,11 @@
     "build:debug": "napi build --platform --binary-only --manifest-path ../../crates/easelkit-node/Cargo.toml --output-dir ."
   },
   "optionalDependencies": {
-    "@disgmetidev/easelkit-linux-x64-gnu": "0.1.2",
-    "@disgmetidev/easelkit-linux-x64-musl": "0.1.2",
-    "@disgmetidev/easelkit-linux-arm64-gnu": "0.1.2",
-    "@disgmetidev/easelkit-linux-arm64-musl": "0.1.2",
-    "@disgmetidev/easelkit-win32-x64-msvc": "0.1.2",
-    "@disgmetidev/easelkit-win32-arm64-msvc": "0.1.2"
+    "@disgmetidev/easelkit-linux-x64-gnu": "0.1.3",
+    "@disgmetidev/easelkit-linux-x64-musl": "0.1.3",
+    "@disgmetidev/easelkit-linux-arm64-gnu": "0.1.3",
+    "@disgmetidev/easelkit-linux-arm64-musl": "0.1.3",
+    "@disgmetidev/easelkit-win32-x64-msvc": "0.1.3",
+    "@disgmetidev/easelkit-win32-arm64-msvc": "0.1.3"
   }
 }

@@ -1,6 +1,4 @@
-import { createRequire } from 'node:module';
-
-const lib = createRequire(import.meta.url)('./index.cjs');
+import lib from './index.cjs';
 
 export const {
   createCanvas,

@@ -1,36 +1,49 @@
 {
   "name": "@disgmetidev/easelkit-linux-x64-musl",
-  "version": "0.1.2",
-  "cpu": [
-    "x64"
-  ],
-  "main": "easelkit.linux-x64-musl.node",
-  "files": [
-    "easelkit.linux-x64-musl.node"
-  ],
-  "description": "2D canvas for Node.js and the browser, API-compatible with node-canvas and the Web Canvas API",
+  "version": "0.1.3",
+  "description": "Native binary of easelkit for Linux x86_64 with musl (Alpine). Installed automatically by the easelkit package.",
   "keywords": [
+    "easelkit",
     "canvas",
     "2d",
     "node-canvas",
-    "image",
-    "png",
     "napi",
-    "rust"
+    "native",
+    "rust",
+    "linux",
+    "x64",
+    "musl"
   ],
   "author": "disgmetidev",
   "license": "MIT",
-  "engines": {
-    "node": ">=18"
-  },
+  "homepage": "https://github.com/disgmetidev/easelkit#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/disgmetidev/easelkit.git"
+    "url": "git+https://github.com/disgmetidev/easelkit.git",
+    "directory": "npm/linux-x64-musl"
   },
+  "bugs": {
+    "url": "https://github.com/disgmetidev/easelkit/issues"
+  },
+  "main": "easelkit.linux-x64-musl.node",
+  "files": [
+    "easelkit.linux-x64-musl.node",
+    "README.md",
+    "LICENSE"
+  ],
   "os": [
     "linux"
   ],
+  "cpu": [
+    "x64"
+  ],
   "libc": [
     "musl"
-  ]
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

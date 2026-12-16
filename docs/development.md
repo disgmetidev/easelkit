@@ -146,4 +146,8 @@ Nothing here runs `npm publish` or `cargo publish`. Checklist before the first r
 6. Run `npm run build:web` and the manual browser check above.
 7. `npm pack --dry-run` in each package. `packages/easelkit` must contain `lib/` and `discord/`; `packages/easelkit-web` must contain `dist/` and `index.d.ts`.
 8. Publish each `npm/<platform>` package, then `packages/easelkit`, then `packages/easelkit-web`.
-9. Versions move together; the Rust crates are not published (`publish = false`).
+9. The Rust crates are not published (`publish = false`). See [CHANGELOG.md](../CHANGELOG.md) for package versions.
+
+The `package.json`, README and license in each `npm/<platform>` directory are edited by hand. `npm run npm-dirs` overwrites the first two; review the diff if you run it.
+
+A new platform package version has to be published before `package-lock.json` can point to it: publish the platform packages, run `npm install --package-lock-only`, commit, and only then push. `npm ci` fails in CI otherwise.
