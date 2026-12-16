@@ -1,8 +1,12 @@
 # Changelog
 
-## @disgmetidev/easelkit-win32-x64-msvc 0.1.4
+## easelkit 0.1.7
 
-- The entry point is a JavaScript file that checks the platform and loads the binary. The binary is the one in 0.1.2. easelkit 0.1.6 still depends on 0.1.3.
+- Depends on the platform packages 0.1.4.
+
+## Platform packages 0.1.4
+
+- The entry point is a JavaScript file that checks the platform and loads the binary. The binary is the one in 0.1.2.
 
 ## easelkit 0.1.6
 

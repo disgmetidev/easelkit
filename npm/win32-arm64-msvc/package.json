@@ -1,6 +1,6 @@
 {
   "name": "@disgmetidev/easelkit-win32-arm64-msvc",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Native binary of easelkit for Windows arm64. Installed automatically by the easelkit package.",
   "keywords": [
     "easelkit",
@@ -24,8 +24,9 @@
   "bugs": {
     "url": "https://github.com/disgmetidev/easelkit/issues"
   },
-  "main": "easelkit.win32-arm64-msvc.node",
+  "main": "index.js",
   "files": [
+    "index.js",
     "easelkit.win32-arm64-msvc.node",
     "README.md",
     "LICENSE"

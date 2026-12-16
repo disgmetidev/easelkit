@@ -1,6 +1,6 @@
 {
   "name": "@disgmetidev/easelkit-linux-x64-musl",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Native binary of easelkit for Linux x86_64 with musl (Alpine). Installed automatically by the easelkit package.",
   "keywords": [
     "easelkit",
@@ -25,8 +25,9 @@
   "bugs": {
     "url": "https://github.com/disgmetidev/easelkit/issues"
   },
-  "main": "easelkit.linux-x64-musl.node",
+  "main": "index.js",
   "files": [
+    "index.js",
     "easelkit.linux-x64-musl.node",
     "README.md",
     "LICENSE"
