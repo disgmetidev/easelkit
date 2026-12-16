@@ -15,6 +15,30 @@ ctx.fillText('hello', 20, 70);
 document.querySelector('img').src = canvas.toDataURL();
 ```
 
+## Gallery
+
+Every image below was rendered by the WebAssembly build of this package. The drawing code is in [scenes.mjs](https://github.com/disgmetidev/easelkit/blob/main/docs/examples/web/scenes.mjs) and uses only `createCanvas` and Canvas 2D calls; [render.mjs](https://github.com/disgmetidev/easelkit/blob/main/docs/examples/web/render.mjs) writes the files. All names and numbers are sample values.
+
+![Animated article header with a typed headline](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-article-header.gif)
+
+### Game stats
+
+![Game server status with players online, TPS, ping, uptime and staff](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-server-stats.png)
+
+![VALORANT competitive profile with agents, weapons and recent matches](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-valorant-stats.png)
+
+![Season summary with score per match and results](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-season-summary.png)
+
+VALORANT and the names of its agents, maps and weapons are trademarks of Riot Games. This example only uses them as text and is not affiliated with or endorsed by Riot Games.
+
+### Community
+
+![Community activity with most active members and messages per day](https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-community-widget.png)
+
+<img alt="Collectible card" src="https://raw.githubusercontent.com/disgmetidev/easelkit/main/docs/images/web-collectible-card.png" width="400">
+
+## Loading
+
 The module starts the WebAssembly instance with a top-level `await`, so import it from an ES module. The `.wasm` file (4.4 MB, 1.6 MB with gzip -9) is loaded from the URL next to `index.js`. If your bundler moves assets, set `globalThis.EASELKIT_WASM` to the URL or the bytes before importing.
 
 Differences from the Node package:
